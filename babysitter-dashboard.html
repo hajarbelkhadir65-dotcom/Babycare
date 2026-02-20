@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BabyCare – Dashboard Baby-sitter</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#4A90E2; --blue-dark:#2C6FBF; --blue-light:#7BB3F0; --blue-pale:#EEF4FF;
+  --pink:#FF6FA5; --pink-dark:#E0517F; --pink-light:#FFB3CE; --pink-pale:#FFF0F6;
+  --bg:#F0F5FF; --sidebar:#1E2D5A; --text:#1E2D5A; --muted:#7A90BB;
+  --border:#D6E4FF; --green:#22C55E; --orange:#F59E0B; --white:#fff;
+  --sw:240px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Quicksand',sans-serif;min-height:100vh;display:flex;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);background:var(--sidebar);min-height:100vh;position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow:hidden;}
+.sidebar::before{content:'';position:absolute;bottom:-80px;right:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(74,144,226,.22) 0%,transparent 70%);pointer-events:none;}
+.sidebar::after{content:'';position:absolute;top:35%;left:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,111,165,.14) 0%,transparent 70%);pointer-events:none;}
+
+.sb-logo{padding:26px 22px 22px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-logo-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* ou contain selon ce que tu veux */
+  border-radius: 12px;
+}
+.sb-logo-text{font-family:'Nunito',sans-serif;font-weight:900;font-size:1.2rem;color:white;}
+
+.sb-profile{padding:18px 22px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:11px;}
+.sb-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.2);flex-shrink:0;}
+.sb-pname{font-family:'Nunito',sans-serif;font-weight:800;font-size:.88rem;color:white;}
+.sb-status{display:flex;align-items:center;gap:5px;font-size:.7rem;font-weight:600;color:rgba(255,255,255,.55);margin-top:2px;}
+.sb-dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+
+.sb-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:3px;overflow-y:auto;}
+.sb-sec{font-size:.65rem;font-weight:800;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:1.2px;padding:10px 12px 5px;}
+.ni{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;color:rgba(255,255,255,.58);font-weight:600;font-size:.84rem;cursor:pointer;transition:all .2s;text-decoration:none;}
+.ni:hover{background:rgba(255,255,255,.08);color:white;}
+.ni.active{background:linear-gradient(135deg,var(--blue),#5A9FEA);color:white;box-shadow:0 4px 16px rgba(74,144,226,.38);}
+.ni-icon{font-size:1rem;width:20px;text-align:center;}
+.ni-badge{margin-left:auto;background:var(--pink);color:white;font-size:.63rem;font-weight:800;width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;}
+.sb-footer{padding:12px 10px 22px;border-top:1px solid rgba(255,255,255,.08);}
+.ni.logout{color:rgba(255,111,165,.65);}
+.ni.logout:hover{background:rgba(255,111,165,.1);color:var(--pink-light);}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+
+/* TOPBAR */
+.topbar{background:white;padding:0 34px;height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:0 2px 14px rgba(74,144,226,.07);}
+.tb-left h2{font-family:'Nunito',sans-serif;font-weight:800;font-size:1.05rem;}
+.tb-left p{color:var(--muted);font-size:.76rem;font-weight:600;margin-top:1px;}
+.tb-right{display:flex;align-items:center;gap:12px;}
+.tb-avail{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:20px;background:var(--blue-pale);border:1.5px solid var(--border);cursor:pointer;transition:all .2s;font-size:.78rem;font-weight:700;color:var(--blue-dark);}
+.tb-avail .dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
+.tb-avail:hover{border-color:var(--blue);}
+.tb-notif{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.05rem;position:relative;transition:all .2s;}
+.tb-notif:hover{border-color:var(--blue);background:var(--blue-pale);}
+.tb-pip{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--pink);border:2px solid white;}
+.tb-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--border);cursor:pointer;}
+
+/* CONTENT */
+.content{padding:30px 34px 60px;flex:1;}
+
+/* WELCOME */
+.welcome{background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue) 50%,#7B9EF5 100%);border-radius:22px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;position:relative;overflow:hidden;animation:fu .5s ease both;box-shadow:0 10px 36px rgba(44,111,191,.28);}
+.welcome::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='50' height='50' viewBox='0 0 50 50' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='25' cy='25' r='2.5' fill='%23ffffff' fill-opacity='0.07'/%3E%3C/svg%3E");}
+.wl{position:relative;}
+.wl h3{font-family:'Nunito',sans-serif;font-size:1.35rem;font-weight:900;color:white;margin-bottom:5px;}
+.wl p{color:rgba(255,255,255,.82);font-size:.86rem;font-weight:600;}
+.wr{position:relative;display:flex;gap:28px;}
+.ws{text-align:center;}
+.ws strong{display:block;font-family:'Nunito',sans-serif;font-size:1.7rem;font-weight:900;color:white;}
+.ws span{font-size:.72rem;color:rgba(255,255,255,.72);font-weight:600;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.scard{background:white;border-radius:18px;padding:20px 18px;box-shadow:0 4px 18px rgba(74,144,226,.07);border:1.5px solid transparent;transition:all .25s;animation:fu .5s ease both;position:relative;overflow:hidden;}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:18px 18px 0 0;}
+.scard:nth-child(1){animation-delay:.05s}
+.scard:nth-child(2){animation-delay:.1s}
+.scard:nth-child(3){animation-delay:.15s}
+.scard:nth-child(4){animation-delay:.2s}
+.scard:nth-child(1)::before{background:linear-gradient(90deg,var(--blue),var(--blue-light))}
+.scard:nth-child(2)::before{background:linear-gradient(90deg,var(--pink),var(--pink-light))}
+.scard:nth-child(3)::before{background:linear-gradient(90deg,var(--green),#86EFAC)}
+.scard:nth-child(4)::before{background:linear-gradient(90deg,var(--orange),#FCD34D)}
+.scard:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(74,144,226,.13);border-color:var(--border);}
+.sc-icon{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin-bottom:12px;}
+.ib{background:var(--blue-pale)} .ip{background:var(--pink-pale)} .ig{background:#ECFDF5} .io{background:#FFFBEB}
+.sc-val{font-family:'Nunito',sans-serif;font-size:1.7rem;font-weight:900;line-height:1;margin-bottom:3px;}
+.sc-lbl{font-size:.74rem;color:var(--muted);font-weight:600;}
+.sc-chg{margin-top:8px;font-size:.71rem;font-weight:700;display:flex;align-items:center;gap:3px;}
+.up{color:var(--green)} .dn{color:var(--pink-dark)}
+
+/* GRID */
+.mgrid{display:grid;grid-template-columns:1fr 330px;gap:18px;margin-bottom:20px;}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+
+/* SECTION CARD */
+.sc2{background:white;border-radius:20px;padding:22px;box-shadow:0 4px 18px rgba(74,144,226,.07);animation:fu .5s ease .22s both;}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.ct{font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:8px;}
+.ca{font-size:.74rem;font-weight:700;color:var(--blue);cursor:pointer;background:none;border:none;transition:color .2s;}
+.ca:hover{color:var(--pink);}
+
+/* RESERVATIONS */
+.rlist{display:flex;flex-direction:column;gap:10px;}
+.ri{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:14px;background:#F8FBFF;border:1.5px solid var(--border);transition:all .2s;}
+.ri:hover{border-color:var(--blue-light);background:var(--blue-pale);}
+.ri-av{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,.1);flex-shrink:0;}
+.ri-info{flex:1;min-width:0;}
+.ri-name{font-family:'Nunito',sans-serif;font-weight:800;font-size:.86rem;margin-bottom:2px;}
+.ri-detail{color:var(--muted);font-size:.74rem;font-weight:600;}
+.ri-right{text-align:right;flex-shrink:0;}
+.ri-price{font-family:'Nunito',sans-serif;font-weight:900;font-size:.9rem;color:var(--blue-dark);}
+.badge2{display:inline-block;padding:3px 9px;border-radius:9px;font-size:.66rem;font-weight:800;margin-top:3px;}
+.b-new{background:var(--pink-pale);color:var(--pink-dark);}
+.b-wait{background:#FFFBEB;color:#D97706;}
+.b-ok{background:#ECFDF5;color:#059669;}
+
+/* ACTION BTNS ON RES */
+.ri-actions{display:flex;gap:6px;margin-top:8px;}
+.btn-sm{padding:6px 14px;border-radius:10px;font-size:.72rem;font-weight:700;border:none;cursor:pointer;font-family:'Quicksand',sans-serif;transition:all .2s;}
+.btn-accept{background:linear-gradient(135deg,var(--green),#16A34A);color:white;box-shadow:0 3px 10px rgba(34,197,94,.3);}
+.btn-accept:hover{transform:translateY(-1px);}
+.btn-decline{background:#F5F5F5;color:var(--muted);}
+.btn-decline:hover{background:#FFE4E1;color:var(--pink-dark);}
+
+/* TODAY */
+.tlist{display:flex;flex-direction:column;gap:9px;}
+.ti{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;border:1.5px solid var(--border);transition:all .2s;}
+.ti:hover{border-color:var(--pink-light);background:var(--pink-pale);}
+.ti-time{font-family:'Nunito',sans-serif;font-weight:900;font-size:.8rem;color:var(--blue-dark);text-align:center;min-width:44px;}
+.ti-time span{display:block;font-weight:600;font-size:.66rem;color:var(--muted);}
+.tbar{width:3px;height:34px;border-radius:3px;flex-shrink:0;}
+.tb1{background:linear-gradient(to bottom,var(--pink),var(--pink-light))}
+.tb2{background:linear-gradient(to bottom,var(--blue),var(--blue-light))}
+.tb3{background:linear-gradient(to bottom,var(--green),#86EFAC)}
+.ti-info{flex:1;}
+.ti-name{font-weight:700;font-size:.82rem;}
+.ti-desc{font-size:.72rem;color:var(--muted);font-weight:600;}
+.ti-price{font-family:'Nunito',sans-serif;font-weight:900;font-size:.86rem;color:var(--blue-dark);}
+
+/* MESSAGES */
+.mlist{display:flex;flex-direction:column;gap:9px;}
+.mi{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;background:#F8FBFF;border:1.5px solid var(--border);cursor:pointer;transition:all .2s;}
+.mi:hover{border-color:var(--blue-light);background:var(--blue-pale);}
+.mi.unread{border-color:rgba(74,144,226,.3);}
+.mi-av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+.mi-info{flex:1;min-width:0;}
+.mi-name{font-family:'Nunito',sans-serif;font-weight:800;font-size:.82rem;}
+.mi-prev{font-size:.72rem;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mi-right{text-align:right;flex-shrink:0;}
+.mi-time{font-size:.67rem;color:var(--muted);font-weight:600;}
+.mi-pip{width:9px;height:9px;border-radius:50%;background:var(--pink);margin:4px 0 0 auto;}
+
+/* CHART */
+.chart-bars2{display:flex;align-items:flex-end;gap:7px;height:110px;margin-bottom:6px;}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar2{width:100%;border-radius:7px 7px 0 0;transition:height .7s ease;}
+.bblue{background:linear-gradient(to top,var(--blue-dark),var(--blue-light));}
+.bpink{background:linear-gradient(to top,var(--pink-dark),var(--pink-light));opacity:.85;}
+.bl{font-size:.67rem;font-weight:700;color:var(--muted);}
+.cleg{display:flex;gap:14px;justify-content:center;margin-top:8px;}
+.cleg-i{display:flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;color:var(--muted);}
+.cleg-d{width:10px;height:10px;border-radius:3px;}
+
+/* RATINGS */
+.rat-ov{display:flex;align-items:center;gap:18px;margin-bottom:14px;}
+.big-r{font-family:'Nunito',sans-serif;font-size:2.8rem;font-weight:900;background:linear-gradient(135deg,var(--blue),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.rbars{flex:1;display:flex;flex-direction:column;gap:5px;}
+.rr{display:flex;align-items:center;gap:7px;font-size:.7rem;font-weight:700;}
+.rl{width:11px;color:var(--muted);text-align:right;}
+.rt{flex:1;height:6px;background:var(--border);border-radius:4px;overflow:hidden;}
+.rf{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--pink));}
+.rc{width:24px;color:var(--muted);}
+.rev-mini{display:flex;flex-direction:column;gap:9px;margin-top:4px;}
+.rvm{background:#F8FBFF;border-radius:13px;padding:12px;border:1.5px solid var(--border);}
+.rvm-h{display:flex;align-items:center;gap:9px;margin-bottom:5px;}
+.rvm-av{width:30px;height:30px;border-radius:50%;object-fit:cover;}
+.rvm-name{font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;}
+.rvm-stars{color:#FFC107;font-size:.7rem;}
+.rvm-date{margin-left:auto;font-size:.68rem;color:var(--muted);font-weight:600;}
+.rvm p{font-size:.76rem;color:#4A5568;line-height:1.55;}
+
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+@media(max-width:1100px){
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .mgrid{grid-template-columns:1fr;}
+  .bgrid{grid-template-columns:1fr;}
+}
+@media(max-width:760px){
+  :root{--sw:62px;}
+  .sb-logo-text,.sb-pname,.sb-status,.ni>span:not(.ni-icon),.ni-badge,.sb-sec{display:none;}
+  .ni{justify-content:center;padding:11px;}
+  .sb-profile{justify-content:center;padding:14px 0;}
+  .content{padding:18px 14px 60px;}
+  .topbar{padding:0 16px;}
+  .welcome{flex-direction:column;gap:16px;padding:22px;}
+  .wr{justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">
+  <img src="téléchargement (2).jpeg" alt="Logo BabyCare">
+</div>
+
+    <span class="sb-logo-text">BabyCare</span>
+  </div>
+  <div class="sb-profile">
+    <img class="sb-avatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="Chaimaa">
+    <div>
+      <div class="sb-pname">Chaimaa B.</div>
+      <div class="sb-status"><span class="sb-dot"></span> En ligne</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Principal</div>
+    <a class="ni active" href="#"><span class="ni-icon">🏠</span><span>Tableau de bord</span></a>
+    <a class="ni" href="index.html">
+  <span class="ni-icon">🏡</span>
+  <span>Accueil</span>
+</a>
+
+    <a class="ni" href="#"><span class="ni-icon">📅</span><span>Réservations</span><span class="ni-badge">3</span></a>
+    <a class="ni" href="#"><span class="ni-icon">💬</span><span>Messages</span><span class="ni-badge">5</span></a>
+    <a class="ni" href="#"><span class="ni-icon">⭐</span><span>Mes avis</span></a>
+    <div class="sb-sec" style="margin-top:6px;">Gestion</div>
+    <a class="ni" href="#"><span class="ni-icon">💰</span><span>Gains</span></a>
+    <a class="ni" href="#"><span class="ni-icon">🗓️</span><span>Disponibilités</span></a>
+    <a class="ni" href="profile.html"><span class="ni-icon">👤</span><span>Mon profil</span></a>
+    <a class="ni" href="#"><span class="ni-icon">⚙️</span><span>Paramètres</span></a>
+  </nav>
+  <div class="sb-footer">
+<a class="ni logout" href="login.html" onclick="logout()">Déconnexion</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="tb-left">
+      <h2>Bonjour Chaimaa 👋</h2>
+      <p>Jeudi 19 février 2026 · Safi, Maroc</p>
+    </div>
+    <div class="tb-right">
+      <div class="tb-avail"><span class="dot"></span> Disponible</div>
+      <div class="tb-notif">🔔<span class="tb-pip"></span></div>
+      <img class="tb-avatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="avatar">
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- WELCOME BANNER -->
+    <div class="welcome">
+      <div class="wl">
+        <h3>🎉 Bonne semaine, Chaimaa !</h3>
+        <p>Vous avez <strong style="color:#fff;">3 nouvelles demandes</strong> en attente de réponse.</p>
+      </div>
+      <div class="wr">
+        <div class="ws"><strong>1 840</strong><span>MAD ce mois</span></div>
+        <div class="ws"><strong>12</strong><span>Gardes réalisées</span></div>
+        <div class="ws"><strong>4.9★</strong><span>Note moyenne</span></div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats">
+      <div class="scard">
+        <div class="sc-icon ib">💰</div>
+        <div class="sc-val" style="color:var(--blue-dark)">1 840 <small style="font-size:1rem;color:var(--muted)">MAD</small></div>
+        <div class="sc-lbl">Gains ce mois</div>
+        <div class="sc-chg up">↑ +18% vs mois dernier</div>
+      </div>
+      <div class="scard">
+        <div class="sc-icon ip">📅</div>
+        <div class="sc-val" style="color:var(--pink-dark)">12</div>
+        <div class="sc-lbl">Gardes ce mois</div>
+        <div class="sc-chg up">↑ +4 vs mois dernier</div>
+      </div>
+      <div class="scard">
+        <div class="sc-icon ig">⭐</div>
+        <div class="sc-val" style="color:#059669">4.9</div>
+        <div class="sc-lbl">Note moyenne</div>
+        <div class="sc-chg up">↑ 128 avis au total</div>
+      </div>
+      <div class="scard">
+        <div class="sc-icon io">⏱️</div>
+        <div class="sc-val" style="color:var(--orange)">48h</div>
+        <div class="sc-lbl">Heures gardées</div>
+        <div class="sc-chg dn">↓ -6h vs mois dernier</div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="mgrid">
+
+      <!-- RESERVATIONS -->
+      <div class="sc2">
+        <div class="ch">
+          <div class="ct">📋 Demandes de réservation</div>
+          <button class="ca">Tout voir →</button>
+        </div>
+        <div class="rlist">
+
+          <div class="ri">
+            <img class="ri-av" src="https://randomuser.me/api/portraits/women/12.jpg" alt="Sara">
+            <div class="ri-info">
+              <div class="ri-name">Sara Moukhtari</div>
+              <div class="ri-detail">📅 Sam 22 fév · 09h→13h · 2 enfants</div>
+              <div class="ri-actions">
+                <button class="btn-sm btn-accept" onclick="acceptRes(this)">✓ Accepter</button>
+                <button class="btn-sm btn-decline" onclick="declineRes(this)">✕ Refuser</button>
+              </div>
+            </div>
+            <div class="ri-right">
+              <div class="ri-price">240 MAD</div>
+              <span class="badge2 b-new">🆕 Nouvelle</span>
+            </div>
+          </div>
+
+          <div class="ri">
+            <img class="ri-av" src="https://randomuser.me/api/portraits/men/34.jpg" alt="Karim">
+            <div class="ri-info">
+              <div class="ri-name">Karim Benali</div>
+              <div class="ri-detail">📅 Dim 23 fév · 14h→18h · 1 enfant</div>
+              <div class="ri-actions">
+                <button class="btn-sm btn-accept" onclick="acceptRes(this)">✓ Accepter</button>
+                <button class="btn-sm btn-decline" onclick="declineRes(this)">✕ Refuser</button>
+              </div>
+            </div>
+            <div class="ri-right">
+              <div class="ri-price">180 MAD</div>
+              <span class="badge2 b-new">🆕 Nouvelle</span>
+            </div>
+          </div>
+
+          <div class="ri">
+            <img class="ri-av" src="https://randomuser.me/api/portraits/women/55.jpg" alt="Fatima">
+            <div class="ri-info">
+              <div class="ri-name">Fatima Hajji</div>
+              <div class="ri-detail">📅 Lun 24 fév · 08h→17h · 3 enfants</div>
+              <div class="ri-actions">
+                <button class="btn-sm btn-accept" onclick="acceptRes(this)">✓ Accepter</button>
+                <button class="btn-sm btn-decline" onclick="declineRes(this)">✕ Refuser</button>
+              </div>
+            </div>
+            <div class="ri-right">
+              <div class="ri-price">540 MAD</div>
+              <span class="badge2 b-new">🆕 Nouvelle</span>
+            </div>
+          </div>
+
+          <div class="ri">
+            <img class="ri-av" src="https://randomuser.me/api/portraits/women/78.jpg" alt="Nadia">
+            <div class="ri-info">
+              <div class="ri-name">Nadia El Amrani</div>
+              <div class="ri-detail">📅 Mar 25 fév · 16h→20h · 1 enfant</div>
+            </div>
+            <div class="ri-right">
+              <div class="ri-price">240 MAD</div>
+              <span class="badge2 b-ok">✓ Confirmée</span>
+            </div>
+          </div>
+
+          <div class="ri">
+            <img class="ri-av" src="https://randomuser.me/api/portraits/men/22.jpg" alt="Youssef">
+            <div class="ri-info">
+              <div class="ri-name">Youssef Tahiri</div>
+              <div class="ri-detail">📅 Mer 26 fév · 10h→14h · 2 enfants</div>
+            </div>
+            <div class="ri-right">
+              <div class="ri-price">300 MAD</div>
+              <span class="badge2 b-wait">⏳ En attente</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT COL -->
+      <div style="display:flex;flex-direction:column;gap:18px;">
+
+        <!-- TODAY -->
+        <div class="sc2" style="animation-delay:.28s">
+          <div class="ch">
+            <div class="ct">🕗 Agenda aujourd'hui</div>
+            <button class="ca">Calendrier →</button>
+          </div>
+          <div class="tlist">
+            <div class="ti">
+              <div class="ti-time">09h00<span>13h00</span></div>
+              <div class="tbar tb1"></div>
+              <div class="ti-info"><div class="ti-name">Famille Moukhtari</div><div class="ti-desc">2 enfants · Hay Salam</div></div>
+              <div class="ti-price">240 MAD</div>
+            </div>
+            <div class="ti">
+              <div class="ti-time">15h00<span>17h00</span></div>
+              <div class="tbar tb2"></div>
+              <div class="ti-info"><div class="ti-name">Famille Benali</div><div class="ti-desc">1 enfant · Centre ville</div></div>
+              <div class="ti-price">120 MAD</div>
+            </div>
+            <div class="ti" style="opacity:.45">
+              <div class="ti-time">Soir<span>libre</span></div>
+              <div class="tbar tb3"></div>
+              <div class="ti-info"><div class="ti-name">Pas de garde prévue</div><div class="ti-desc">Soirée disponible</div></div>
+              <div class="ti-price">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MESSAGES -->
+        <div class="sc2" style="animation-delay:.33s">
+          <div class="ch">
+            <div class="ct">💬 Messages récents</div>
+            <button class="ca">Tout voir →</button>
+          </div>
+          <div class="mlist">
+            <div class="mi unread">
+              <img class="mi-av" src="https://randomuser.me/api/portraits/women/12.jpg" alt="">
+              <div class="mi-info"><div class="mi-name">Sara Moukhtari</div><div class="mi-prev">Bonjour ! Êtes-vous disponible samedi ?</div></div>
+              <div class="mi-right"><div class="mi-time">10:24</div><div class="mi-pip"></div></div>
+            </div>
+            <div class="mi unread">
+              <img class="mi-av" src="https://randomuser.me/api/portraits/men/34.jpg" alt="">
+              <div class="mi-info"><div class="mi-name">Karim Benali</div><div class="mi-prev">Merci pour la garde d'hier !</div></div>
+              <div class="mi-right"><div class="mi-time">09:05</div><div class="mi-pip"></div></div>
+            </div>
+            <div class="mi">
+              <img class="mi-av" src="https://randomuser.me/api/portraits/women/55.jpg" alt="">
+              <div class="mi-info"><div class="mi-name">Fatima Hajji</div><div class="mi-prev">D'accord pour lundi matin alors.</div></div>
+              <div class="mi-right"><div class="mi-time">Hier</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /mgrid -->
+
+    <!-- BOTTOM GRID -->
+    <div class="bgrid">
+
+      <!-- EARNINGS CHART -->
+      <div class="sc2" style="animation-delay:.38s">
+        <div class="ch">
+          <div class="ct">📈 Gains – 6 derniers mois</div>
+          <button class="ca">Détails →</button>
+        </div>
+        <div class="chart-bars2" id="chartBars">
+          <div class="bc"><div class="bar2 bblue" id="b1" style="height:0"></div><div class="bl">Sep</div></div>
+          <div class="bc"><div class="bar2 bblue" id="b2" style="height:0"></div><div class="bl">Oct</div></div>
+          <div class="bc"><div class="bar2 bblue" id="b3" style="height:0"></div><div class="bl">Nov</div></div>
+          <div class="bc"><div class="bar2 bblue" id="b4" style="height:0"></div><div class="bl">Déc</div></div>
+          <div class="bc"><div class="bar2 bblue" id="b5" style="height:0"></div><div class="bl">Jan</div></div>
+          <div class="bc" style="position:relative">
+            <span style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.66rem;font-weight:800;color:var(--pink-dark);white-space:nowrap;">1 840 MAD</span>
+            <div class="bar2 bpink" id="b6" style="height:0"></div>
+            <div class="bl" style="color:var(--pink-dark);font-weight:800;">Fév ✦</div>
+          </div>
+        </div>
+        <div class="cleg">
+          <div class="cleg-i"><div class="cleg-d" style="background:var(--blue)"></div> Mois précédents</div>
+          <div class="cleg-i"><div class="cleg-d" style="background:var(--pink)"></div> Mois en cours</div>
+        </div>
+      </div>
+
+      <!-- RATINGS -->
+      <div class="sc2" style="animation-delay:.43s">
+        <div class="ch">
+          <div class="ct">⭐ Évaluations</div>
+          <button class="ca">Voir tous →</button>
+        </div>
+        <div class="rat-ov">
+          <div class="big-r">4.9</div>
+          <div class="rbars">
+            <div class="rr"><span class="rl">5</span><div class="rt"><div class="rf" style="width:88%"></div></div><span class="rc">112</span></div>
+            <div class="rr"><span class="rl">4</span><div class="rt"><div class="rf" style="width:11%"></div></div><span class="rc">14</span></div>
+            <div class="rr"><span class="rl">3</span><div class="rt"><div class="rf" style="width:2%"></div></div><span class="rc">2</span></div>
+            <div class="rr"><span class="rl">2</span><div class="rt"><div class="rf" style="width:0%"></div></div><span class="rc">0</span></div>
+            <div class="rr"><span class="rl">1</span><div class="rt"><div class="rf" style="width:0%"></div></div><span class="rc">0</span></div>
+          </div>
+        </div>
+        <div class="rev-mini">
+          <div class="rvm">
+            <div class="rvm-h">
+              <img class="rvm-av" src="https://randomuser.me/api/portraits/women/12.jpg" alt="">
+              <div><div class="rvm-name">Sara M.</div><div class="rvm-stars">★★★★★</div></div>
+              <span class="rvm-date">Il y a 2 jours</span>
+            </div>
+            <p>Excellente baby-sitter, mes enfants l'adorent ! Très professionnelle et attentionnée.</p>
+          </div>
+          <div class="rvm">
+            <div class="rvm-h">
+              <img class="rvm-av" src="https://randomuser.me/api/portraits/men/34.jpg" alt="">
+              <div><div class="rvm-name">Karim B.</div><div class="rvm-stars">★★★★★</div></div>
+              <span class="rvm-date">Il y a 1 sem.</span>
+            </div>
+            <p>Super expérience ! Bébé dormait paisiblement à notre retour. Merci infiniment.</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /bgrid -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+
+// 🔐 Protection (خاصها تكون فالأول)
+const role = localStorage.getItem("role");
+if(role !== "babysitter"){
+  window.location.href = "login.html";
+}
+
+// 🚪 Logout
+function logout(){
+  localStorage.removeItem("role");
+}
+
+// 📊 Animate chart bars
+const heights = [52,68,44,88,72,108];
+setTimeout(() => {
+  heights.forEach((h,i) => {
+    const bar = document.getElementById('b'+(i+1));
+    if(bar) bar.style.height = h+'px';
+  });
+}, 400);
+
+// 🧭 Navigation active state
+document.querySelectorAll('.ni').forEach(item => {
+  item.addEventListener('click', function(e) {
+    const href = this.getAttribute('href');
+    if(href && href !== '#') return;
+    e.preventDefault();
+    document.querySelectorAll('.ni').forEach(i => i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ✅ Accept reservation
+function acceptRes(btn) {
+  const ri = btn.closest('.ri');
+  const badge = ri.querySelector('.badge2');
+  badge.className = 'badge2 b-ok';
+  badge.textContent = '✓ Confirmée';
+  ri.querySelector('.ri-actions')?.remove();
+  showToast('✅ Réservation acceptée !');
+}
+
+// ❌ Decline reservation
+function declineRes(btn) {
+  const ri = btn.closest('.ri');
+  ri.style.opacity = '0.4';
+  ri.style.pointerEvents = 'none';
+  const badge = ri.querySelector('.badge2');
+  badge.className = 'badge2';
+  badge.style.background='#F5F5F5';
+  badge.style.color='#999';
+  badge.textContent = '✕ Refusée';
+  ri.querySelector('.ri-actions')?.remove();
+  showToast('Réservation refusée.');
+}
+
+// 🔔 Toast notification
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText='position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);background:#1E2D5A;color:white;padding:11px 22px;border-radius:13px;font-weight:700;font-size:.84rem;box-shadow:0 8px 28px rgba(0,0,0,.2);transition:transform .3s;z-index:9999;white-space:nowrap;';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.style.transform = 'translateX(-50%) translateY(0)', 50);
+  setTimeout(() => { 
+    t.style.transform='translateX(-50%) translateY(60px)'; 
+    setTimeout(()=>t.remove(),350); 
+  }, 2400);
+}
+
+</script>
+
+
+</body>
+</html>

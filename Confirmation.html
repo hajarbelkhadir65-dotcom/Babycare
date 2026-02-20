@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BabyCare – Confirmation de réservation</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #8ab7ec;
+  --blue-dark: #2C6FBF;
+  --blue-light: #7BB3F0;
+  --pink: #f69bbe; 
+  --pink-dark: #e2799a;
+  --pink-light: #FFB3CE;
+  --bg: #EEF4FF;
+  --text: #1E2D5A;
+  --muted: #7A90BB;
+  --border: #D6E4FF;
+  --green: #22C55E;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Quicksand', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px 80px;
+}
+
+/* BLOBS */
+.blob { position:fixed; border-radius:50%; filter:blur(90px); opacity:.18; pointer-events:none; animation:drift 14s ease-in-out infinite alternate; }
+.b1 { width:500px;height:500px;background:var(--blue);top:-160px;right:-160px; }
+.b2 { width:380px;height:380px;background:var(--pink);bottom:-100px;left:-80px;animation-duration:11s;animation-delay:-5s; }
+.b3 { width:260px;height:260px;background:var(--blue-light);top:45%;left:35%;animation-duration:17s;animation-delay:-9s; }
+@keyframes drift { from{transform:translate(0,0)scale(1)} to{transform:translate(28px,18px)scale(1.06)} }
+
+/* CONFETTI PIECES */
+.confetti-wrap {
+  position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0;
+}
+.confetti {
+  position:absolute;
+  width:10px; height:10px;
+  border-radius:2px;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  0%   { transform:translateY(-20px) rotate(0deg); opacity:1; }
+  100% { transform:translateY(110vh) rotate(720deg); opacity:0; }
+}
+
+/* MAIN CARD */
+.confirm-card {
+  background: white;
+  border-radius: 32px;
+  padding: 50px 44px 44px;
+  max-width: 580px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(74,144,226,.14);
+  position: relative;
+  z-index: 1;
+  animation: popIn .6s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+@keyframes popIn {
+  0%  { opacity:0; transform:scale(.85) translateY(30px); }
+  100%{ opacity:1; transform:scale(1) translateY(0); }
+}
+
+/* SUCCESS ICON */
+.success-ring {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green), #16A34A);
+  display: flex; align-items:center; justify-content:center;
+  margin: 0 auto 22px;
+  box-shadow: 0 12px 36px rgba(34,197,94,.35);
+  animation: scaleIn .5s cubic-bezier(.34,1.56,.64,1) .3s both;
+  font-size: 2.8rem;
+}
+@keyframes scaleIn {
+  0%  { transform:scale(0); }
+  100%{ transform:scale(1); }
+}
+
+.confirm-card h1 {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.7rem; font-weight: 900;
+  text-align: center; margin-bottom: 6px;
+}
+.confirm-card .subtitle {
+  text-align: center;
+  color: var(--muted); font-size: .88rem; font-weight: 600;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+/* BOOKING SUMMARY BOX */
+.summary-box {
+  background: linear-gradient(135deg, #F0F6FF, #FFF0F6);
+  border-radius: 20px;
+  padding: 24px;
+  border: 2px solid var(--border);
+  margin-bottom: 28px;
+  animation: fadeUp .5s ease .4s both;
+}
+.summary-box .summary-title {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: .88rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  margin-bottom: 18px;
+}
+
+/* SITTER ROW */
+.sitter-row {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 20px; padding-bottom: 18px;
+  border-bottom: 2px dashed var(--border);
+}
+.sitter-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid white;
+  box-shadow: 0 4px 16px rgba(74,144,226,.2);
+}
+.sitter-name {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: 1rem;
+}
+.sitter-loc { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.verified-badge {
+  margin-left: auto;
+  background: linear-gradient(135deg, var(--green), #16A34A);
+  color: white; font-size: .68rem; font-weight: 800;
+  padding: 4px 10px; border-radius: 10px;
+  font-family: 'Nunito', sans-serif;
+}
+
+/* DETAIL ROWS */
+.detail-rows { display:flex; flex-direction:column; gap:12px; }
+.detail-row {
+  display: flex; justify-content: space-between; align-items: center;
+}
+.detail-row .label {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--muted); font-size: .84rem; font-weight: 600;
+}
+.detail-row .value {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: .9rem; color: var(--text);
+}
+.detail-row .value.price-val {
+  background: linear-gradient(135deg, var(--blue-dark), var(--pink-dark));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; font-size: 1.05rem;
+}
+
+/* REF NUMBER */
+.ref-box {
+  background: linear-gradient(135deg, var(--blue), var(--pink));
+  border-radius: 16px;
+  padding: 16px 22px;
+  display: flex; align-items:center; justify-content:space-between;
+  margin-bottom: 28px;
+  animation: fadeUp .5s ease .5s both;
+}
+.ref-box .ref-label { color:rgba(255,255,255,.8); font-size:.78rem; font-weight:700; }
+.ref-box .ref-num {
+  font-family: 'Nunito', sans-serif; font-weight:900;
+  font-size:1.1rem; color:white; letter-spacing:1.5px;
+}
+.ref-box .copy-btn {
+  background:rgba(255,255,255,.2); color:white; border:none;
+  padding:7px 14px; border-radius:10px; font-size:.76rem; font-weight:700;
+  cursor:pointer; transition:all .2s; font-family:'Quicksand',sans-serif;
+}
+.ref-box .copy-btn:hover { background:rgba(255,255,255,.35); }
+
+/* STEPS */
+.next-steps {
+  margin-bottom: 28px;
+  animation: fadeUp .5s ease .6s both;
+}
+.next-steps .ns-title {
+  font-family: 'Nunito', sans-serif; font-weight:800; font-size:.9rem;
+  margin-bottom:14px; color:var(--text);
+}
+.step-items { display:flex; flex-direction:column; gap:10px; }
+.step-item {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 16px;
+  background:#F8FBFF; border-radius:14px;
+  border:1.5px solid var(--border);
+  font-size:.82rem; font-weight:600; color:#4A5568;
+}
+.step-num {
+  width:26px; height:26px; border-radius:50%; flex-shrink:0;
+  background:linear-gradient(135deg, var(--blue), var(--blue-dark));
+  color:white; font-family:'Nunito',sans-serif; font-weight:800; font-size:.78rem;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* ACTIONS */
+.actions {
+  display: flex; gap:12px; flex-direction:column;
+  animation: fadeUp .5s ease .7s both;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+  color: white; border:none;
+  padding: 14px 28px; border-radius: 14px;
+  font-family: 'Nunito', sans-serif; font-weight:800; font-size:.95rem;
+  cursor:pointer; transition:all .22s;
+  box-shadow:0 6px 22px rgba(255,111,165,.4);
+  width:100%; text-align:center;
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(255,111,165,.5); }
+
+.btn-secondary {
+  background: white; color:var(--blue-dark);
+  border:2px solid var(--border);
+  padding:12px 28px; border-radius:14px;
+  font-family:'Nunito',sans-serif; font-weight:700; font-size:.88rem;
+  cursor:pointer; transition:all .22s; width:100%;
+}
+.btn-secondary:hover { border-color:var(--blue); box-shadow:0 4px 16px rgba(74,144,226,.15); }
+
+.btn-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(80px);
+  background:var(--text); color:white;
+  padding:12px 24px; border-radius:14px;
+  font-weight:700; font-size:.85rem;
+  box-shadow:0 8px 30px rgba(0,0,0,.2);
+  transition:transform .3s; z-index:999;
+  white-space:nowrap;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+@media(max-width:500px){
+  .confirm-card { padding:36px 22px 32px; }
+  .btn-row { grid-template-columns:1fr; }
+  .sitter-row { flex-wrap:wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- Blobs -->
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+
+<!-- Confetti -->
+<div class="confetti-wrap" id="confettiWrap"></div>
+
+<!-- CONFIRMATION CARD -->
+<div class="confirm-card">
+
+  <!-- Success icon -->
+  <div class="success-ring">✓</div>
+
+  <h1>Réservation confirmée ! 🎉</h1>
+  <p class="subtitle">
+    Votre demande a bien été envoyée à <strong>Chaimaa Belouali</strong>.<br>
+    Elle vous contactera sous <strong>30 minutes</strong> pour confirmer.
+  </p>
+
+  <!-- BOOKING SUMMARY -->
+  <div class="summary-box">
+    <div class="summary-title">📋 Récapitulatif de la réservation</div>
+
+    <div class="sitter-row">
+      <img class="sitter-avatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="Chaimaa">
+      <div>
+        <div class="sitter-name">Chaimaa Belouali</div>
+        <div class="sitter-loc">📍 Safi, Maroc</div>
+      </div>
+      <span class="verified-badge">✓ Vérifiée</span>
+    </div>
+
+    <div class="detail-rows">
+      <div class="detail-row">
+        <span class="label">📅 Date</span>
+        <span class="value" id="resDate">Samedi 22 février 2026</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">⏰ Horaire</span>
+        <span class="value">09h00 → 13h00 (4h)</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">👶 Enfants</span>
+        <span class="value">2 enfants</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">📍 Adresse</span>
+        <span class="value">Hay Salam, Safi</span>
+      </div>
+      <div class="detail-row" style="padding-top:12px;border-top:2px dashed var(--border);margin-top:4px;">
+        <span class="label" style="font-size:.88rem;color:var(--text);font-weight:700;">💰 Total estimé</span>
+        <span class="value price-val">240 MAD</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- REFERENCE -->
+  <div class="ref-box">
+    <div>
+      <div class="ref-label">Numéro de réservation</div>
+      <div class="ref-num" id="refNum">BC-2026-8742</div>
+    </div>
+    <button class="copy-btn" onclick="copyRef()">📋 Copier</button>
+  </div>
+
+  <!-- NEXT STEPS -->
+  <div class="next-steps">
+    <div class="ns-title">✅ Prochaines étapes</div>
+    <div class="step-items">
+      <div class="step-item"><div class="step-num">1</div> Chaimaa confirme la garde sous 30 minutes</div>
+      <div class="step-item"><div class="step-num">2</div> Vous recevez un email de confirmation avec les détails</div>
+      <div class="step-item"><div class="step-num">3</div> Chaimaa arrive à votre domicile le jour J à 09h00</div>
+      <div class="step-item"><div class="step-num">4</div> Paiement à la fin de la garde — 240 MAD</div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="actions">
+    <button class="btn-primary" onclick="location.href='profile.html'">
+      💬 Envoyer un message à Chaimaa
+    </button>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="downloadPDF()">📄 Télécharger le reçu</button>
+      <button class="btn-secondary" onclick="location.href='index.html'">🏠 Retour à l'accueil</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Référence copiée !</div>
+
+<script>
+// Generate confetti
+const colors = ['#4A90E2','#FF6FA5','#7BB3F0','#FFB3CE','#FFD700','#22C55E'];
+const wrap = document.getElementById('confettiWrap');
+
+for(let i=0; i<70; i++){
+  const el = document.createElement('div');
+  el.className = 'confetti';
+  const size = Math.random()*8 + 6;
+  el.style.cssText = `
+    left:${Math.random()*100}%;
+    width:${size}px; height:${size}px;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    border-radius:${Math.random() > .5 ? '50%' : '2px'};
+    animation-duration:${Math.random()*2+2}s;
+    animation-delay:${Math.random()*2}s;
+    opacity:${Math.random()*.7+.3};
+  `;
+  wrap.appendChild(el);
+}
+
+// Auto-remove confetti after 4s
+setTimeout(() => wrap.style.display='none', 4500);
+
+// Set today's date + 3 days
+const d = new Date();
+d.setDate(d.getDate()+3);
+const opts = {weekday:'long',year:'numeric',month:'long',day:'numeric'};
+document.getElementById('resDate').textContent = d.toLocaleDateString('fr-FR', opts);
+
+// Generate ref number
+document.getElementById('refNum').textContent = 'BC-2026-' + Math.floor(1000+Math.random()*9000);
+
+// Copy ref
+function copyRef(){
+  const ref = document.getElementById('refNum').textContent;
+  navigator.clipboard.writeText(ref).catch(()=>{});
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 2200);
+}
+
+// Fake PDF download
+function downloadPDF(){
+  const toast = document.getElementById('toast');
+  toast.textContent = '📄 Reçu téléchargé !';
+  toast.classList.add('show');
+  setTimeout(()=>{ toast.classList.remove('show'); toast.textContent='✓ Référence copiée !'; }, 2200);
+}
+</script>
+
+</body>
+</html>

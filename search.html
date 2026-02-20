@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BabyCare - Rechercher</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+  <style>
+    /* ===== SEARCH PAGE LAYOUT ===== */
+    .search-hero {
+      padding: 35px 0 10px;
+      background: radial-gradient(circle at top left, #eaf3ff 0%, transparent 55%),
+                  radial-gradient(circle at bottom right, #ffe6f0 0%, transparent 50%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-hero h1 {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    .search-hero p {
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 750px;
+    }
+
+    .search-page {
+      padding: 25px 0 60px;
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* ===== FILTERS SIDEBAR ===== */
+    .filters {
+      position: sticky;
+      top: 90px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+      padding: 18px;
+    }
+
+    .filters h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .filter-block {
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-block:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .filter-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #2f3a55;
+    }
+
+    .filter-input {
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      outline: none;
+      font-size: 14px;
+      background: #fbfdff;
+      transition: 0.2s;
+    }
+
+    .filter-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 6px 16px rgba(127,176,254,0.25);
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .check-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fbfdff;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .check-row input {
+      transform: scale(1.1);
+    }
+
+    .filters .btn {
+      width: 100%;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    /* ===== RESULTS ===== */
+    .results-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .results-count {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .sort-select {
+      max-width: 240px;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== RESULT ITEM (PRO) ===== */
+    .result-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 110px 1fr 170px;
+      gap: 16px;
+      align-items: center;
+      transition: 0.2s;
+    }
+
+    .result-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 35px rgba(0,0,0,0.07);
+    }
+
+    .result-img {
+      width: 110px;
+      height: 110px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .result-main h3 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      align-items: center;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--blue-soft), var(--pink-soft));
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 900;
+      color: #2f3a55;
+    }
+
+    .result-desc {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 650px;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .price {
+      font-weight: 900;
+      font-size: 16px;
+      color: #1f3b78;
+      text-align: right;
+    }
+
+    .btn-outline {
+      background: white;
+      border: 2px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      border-color: #cfe0ff;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 980px) {
+      .search-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        position: relative;
+        top: auto;
+      }
+
+      .result-card {
+        grid-template-columns: 90px 1fr;
+      }
+
+      .result-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+      }
+
+      .price {
+        text-align: left;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container header-content">
+      <a class="logo" href="index.html">
+        <img src="téléchargement (2).jpeg" alt="logo" id="logo" />
+        <div class="logo-text">
+          <span class="logo-name">BabyCare</span>
+          <span class="logo-sub">Parents & baby-sitters</span>
+        </div>
+      </a>
+
+      <nav class="nav">
+        <a class="nav-link" href="index.html">Accueil</a>
+        <a class="nav-link active" href="search.html">Rechercher</a>
+        <a class="nav-link" href="login.html">Connexion</a>
+        <a class="nav-btn" href="register-choice.html">Inscription</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="search-hero">
+    <div class="container">
+      <h1>Rechercher une baby-sitter</h1>
+      <p>
+        Filtrez par ville, tarif, expérience et disponibilité pour trouver la baby-sitter parfaite.
+      </p>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <section class="search-page">
+    <div class="container search-grid">
+
+      <!-- FILTERS -->
+      <aside class="filters">
+        <h3>Filtres</h3>
+
+        <div class="filter-block">
+          <div class="filter-label">
+            <span>Ville</span>
+            <i class="fa fa-location-dot" style="color: var(--muted)"></i>
+          </div>
+          <input class="filter-input" type="text" placeholder="Ex: Casablanca" />
+        </div>
+
+        <div class="filter-block">
+          <div class="filter-label">
+            <span>Tarif (MAD)</span>
+            <i class="fa fa-coins" style="color: var(--muted)"></i>
+          </div>
+
+          <div class="range-row">
+            <input class="filter-input" type="number" placeholder="Min" />
+            <input class="filter-input" type="number" placeholder="Max" />
+          </div>
+        </div>
+
+        <div class="filter-block">
+          <div class="filter-label">
+            <span>Expérience</span>
+            <i class="fa fa-briefcase" style="color: var(--muted)"></i>
+          </div>
+          <select class="filter-input">
+            <option>Toutes</option>
+            <option>Débutante</option>
+            <option>1-2 ans</option>
+            <option>3-5 ans</option>
+            <option>+5 ans</option>
+          </select>
+        </div>
+
+        <div class="filter-block">
+          <div class="filter-label">
+            <span>Disponibilité</span>
+            <i class="fa fa-calendar-check" style="color: var(--muted)"></i>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" />
+            Disponible aujourd’hui
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" />
+            Disponible le week-end
+          </label>
+        </div>
+
+        <div class="filter-block">
+          <div class="filter-label">
+            <span>Note minimum</span>
+            <i class="fa fa-star" style="color: var(--muted)"></i>
+          </div>
+
+          <select class="filter-input">
+            <option>Tout</option>
+            <option>4.5+</option>
+            <option>4.0+</option>
+            <option>3.5+</option>
+          </select>
+        </div>
+
+        <a class="btn btn-primary" href="#">Appliquer les filtres</a>
+        <a class="btn btn-secondary" href="#" style="width:100%; text-align:center; margin-top:10px;">
+          Réinitialiser
+        </a>
+      </aside>
+
+      <!-- RESULTS -->
+      <main>
+        <div class="results-head">
+          <div>
+            <h2 class="section-title" style="margin:0;">Résultats</h2>
+            <div class="results-count">3 baby-sitters trouvées</div>
+          </div>
+
+          <select class="filter-input sort-select">
+            <option>Trier par : Recommandées</option>
+            <option>Tarif croissant</option>
+            <option>Tarif décroissant</option>
+            <option>Meilleure note</option>
+          </select>
+        </div>
+
+        <div class="results">
+
+          <!-- ITEM 1 -->
+          <div class="result-card">
+            <img class="result-img" src="images.jpeg" alt="Babysitter" />
+
+            <div class="result-main">
+              <h3>Sophie Martin</h3>
+
+              <div class="result-meta">
+                <span class="meta-pill"><i class="fa fa-star"></i> 4.7</span>
+                <span class="meta-pill"><i class="fa fa-location-dot"></i> Casablanca</span>
+                <span class="meta-pill"><i class="fa fa-clock"></i> Disponible</span>
+              </div>
+
+              <p class="result-desc">
+                Baby-sitter attentionnée et expérimentée, habituée aux enfants de 1 à 10 ans.
+                Sérieuse, ponctuelle et très appréciée par les parents.
+              </p>
+            </div>
+
+            <div class="result-actions">
+              <div class="price">75 MAD/heure</div>
+              <a class="btn btn-primary" href="profile.html">Voir profil</a>
+              <a class="btn btn-outline" href="#">Réserver</a>
+            </div>
+          </div>
+
+          <!-- ITEM 2 -->
+          <div class="result-card">
+            <img class="result-img" src="images (1).jpeg" alt="Babysitter" />
+
+            <div class="result-main">
+              <h3>Nadia El Fassi</h3>
+
+              <div class="result-meta">
+                <span class="meta-pill"><i class="fa fa-star"></i> 4.9</span>
+                <span class="meta-pill"><i class="fa fa-location-dot"></i> Rabat</span>
+                <span class="meta-pill"><i class="fa fa-shield"></i> Profil vérifié</span>
+              </div>
+
+              <p class="result-desc">
+                Baby-sitter douce et responsable. Très bonne communication avec les parents,
+                disponible le week-end et en soirée.
+              </p>
+            </div>
+
+            <div class="result-actions">
+              <div class="price">80 MAD/heure</div>
+              <a class="btn btn-primary" href="profile.html">Voir profil</a>
+              <a class="btn btn-outline" href="#">Réserver</a>
+            </div>
+          </div>
+
+          <!-- ITEM 3 -->
+          <div class="result-card">
+            <img class="result-img" src="images (2).jpeg" alt="Babysitter" />
+
+            <div class="result-main">
+              <h3>Chaimaa Belouali</h3>
+
+              <div class="result-meta">
+                <span class="meta-pill"><i class="fa fa-star"></i> 4.8</span>
+                <span class="meta-pill"><i class="fa fa-location-dot"></i> Safi</span>
+                <span class="meta-pill"><i class="fa fa-heart"></i> Très demandée</span>
+              </div>
+
+              <p class="result-desc">
+                Expérience avec les bébés et les jeunes enfants. Patiente, organisée,
+                et capable d’assurer des activités éducatives.
+              </p>
+            </div>
+
+            <div class="result-actions">
+              <div class="price">60 MAD/heure</div>
+              <a class="btn btn-primary" href="profile.html">Voir profil</a>
+              <a class="btn btn-outline" href="#">Réserver</a>
+            </div>
+          </div>
+
+        </div>
+      </main>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-grid">
+
+      <div class="footer-brand">
+        <img src="téléchargement (2).jpeg" alt="logo" class="footer-logo">
+        <p class="footer-desc">
+          BabyCare est une plateforme moderne qui connecte les parents et les
+          baby-sitters avec confiance.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Pages</h4>
+        <a href="index.html">Accueil</a>
+       <a href="about.html">À propos</a>
+        <a href="search.html active">Rechercher</a>
+        <a href="login.html">Connexion</a>
+        <a href="register-choice.html">Inscription</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#">Contact</a>
+        <a href="#">FAQ</a>
+        <a href="#">Conditions</a>
+        <a href="#">Confidentialité</a>
+      </div>
+      <div class="footer-col">
+        <h4>Réseaux</h4>
+        <div class="social">
+          <a href="https://www.facebook.com" target="_blank"><i class="fab fa-facebook-f"></i> Facebook</a>
+          <a href="https://www.instagram.com" target="_blank"><i class="fab fa-instagram"></i> Instagram</a>
+          <a href="https://twitter.com" target="_blank"><i class="fab fa-twitter"></i> Twitter</a>
+          <a href="https://www.youtube.com" target="_blank"><i class="fab fa-youtube"></i> YouTube</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© 2026 BabyCare. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

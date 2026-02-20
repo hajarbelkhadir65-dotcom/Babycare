@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BabyCare - Inscription Parent</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* INSCRIPTION CARD */
+    body {
+      background: var(--bg);
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .register-section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 50px;
+      min-height: calc(100vh - 130px);
+      padding: 20px;
+    }
+
+    .register-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    .register-card h2 {
+      margin-bottom: 20px;
+      color: var(--text);
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .register-card p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+
+    /* INPUT AVEC ICONES */
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .input-group i {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 14px 16px 14px 40px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .input-group input:focus, .input-group select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 4px 12px rgba(127,176,254,0.4);
+    }
+
+    .btn-register {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--pink));
+      color: white;
+      font-weight: 800;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-register:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .register-card .link {
+      display: inline-block;
+      margin-top: 15px;
+      font-size: 14px;
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .register-hero {
+      display: none;
+    }
+
+    @media(min-width: 900px){
+      .register-section {
+        flex-direction: row;
+      }
+      .register-hero {
+        display: block;
+        max-width: 500px;
+      }
+      .register-hero img {
+        width: 100%;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container header-content">
+      <a class="logo" href="index.html">
+        <img src="téléchargement (2).jpeg" alt="logo" id="logo">
+        <div class="logo-text">
+          <span class="logo-name">BabyCare</span>
+          <span class="logo-sub">Parents & baby-sitters</span>
+        </div>
+      </a>
+
+      <nav class="nav">
+        <a class="nav-link" href="index.html">Accueil</a>
+        <a class="nav-link " href="about.html">À propos</a>
+        <a class="nav-link" href="search.html">Rechercher</a>
+        <a class="nav-link" href="login.html">Connexion</a>
+        <a class="nav-btn" href="register-choice.html">Inscription</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- SECTION INSCRIPTION -->
+  <section class="register-section">
+    <div class="register-card">
+      <h2>Inscription Parent</h2>
+      <p>Créez votre compte pour trouver des baby-sitters de confiance.</p>
+      <form action="register-parent.php" method="POST">
+        <div class="input-group">
+          <i class="fa fa-user"></i>
+          <input type="text" name="name" placeholder="Nom complet" required>
+        </div>
+        <div class="input-group">
+          <i class="fa fa-envelope"></i>
+          <input type="email" name="email" placeholder="Email" required>
+        </div>
+        <div class="input-group">
+          <i class="fa fa-lock"></i>
+          <input type="password" name="password" placeholder="Mot de passe" required>
+        </div>
+        <div class="input-group">
+          <i class="fa fa-city"></i>
+          <input type="text" name="city" placeholder="Ville" required>
+        </div>
+        <button class="btn-register" type="submit">S'inscrire</button>
+      </form>
+      <a class="link" href="login.html">Vous avez déjà un compte ? Connexion</a>
+    </div>
+
+    <div class="register-hero">
+      <img src="téléchargement (4).jpeg" alt="Inscription BabyCare">
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-grid">
+
+      <div class="footer-brand">
+        <img src="téléchargement (2).jpeg" alt="logo" class="footer-logo">
+        <p class="footer-desc">
+          BabyCare est une plateforme moderne qui connecte les parents et les
+          baby-sitters avec confiance.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Pages</h4>
+        <a href="index.html">Accueil</a>
+        <a href="search.html">Rechercher</a>
+        <a href="login.html">Connexion</a>
+        <a href="register-choice.html">Inscription</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#">Contact</a>
+        <a href="#">FAQ</a>
+        <a href="#">Conditions</a>
+        <a href="#">Confidentialité</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Réseaux</h4>
+        <div class="social">
+          <a href="https://www.facebook.com" target="_blank"><i class="fab fa-facebook-f"></i> Facebook</a>
+          <a href="https://www.instagram.com" target="_blank"><i class="fab fa-instagram"></i> Instagram</a>
+          <a href="https://twitter.com" target="_blank"><i class="fab fa-twitter"></i> Twitter</a>
+          <a href="https://www.youtube.com" target="_blank"><i class="fab fa-youtube"></i> YouTube</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© 2026 BabyCare. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
