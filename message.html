@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BabyCare – Messagerie</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --blue: #7FB0FE;
+  --blue-dark: #4F8EF7;
+  --blue-light: #CFE0FF;
+  --pink: #FF6FA5;
+  --pink-dark: #E84B86;
+  --pink-light: #FFD1E2;
+  --bg: #F6F9FF;
+  --text: #1F2A44;
+  --muted: #6B7A99;
+  --white: #ffffff;
+  --border: #E6EEFF;
+  --shadow: 0 10px 30px rgba(31,42,68,.08);
+  --radius: 22px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Quicksand',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* BLOBS */
+.blob{
+  position:fixed;border-radius:50%;filter:blur(90px);
+  opacity:.16;pointer-events:none;
+  animation:drift 14s ease-in-out infinite alternate;
+}
+.b1{width:500px;height:500px;background:var(--blue);top:-160px;right:-160px;}
+.b2{width:380px;height:380px;background:var(--pink);bottom:-100px;left:-80px;animation-duration:11s;animation-delay:-5s;}
+@keyframes drift{from{transform:translate(0,0)scale(1)}to{transform:translate(25px,18px)scale(1.06)}}
+
+/* BACK BTN */
+.back-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  margin:28px 0 0 28px;color:var(--blue-dark);
+  font-weight:800;font-size:.88rem;text-decoration:none;
+  background:white;padding:10px 18px;border-radius:20px;
+  box-shadow:0 6px 18px rgba(127,176,254,.18);
+  transition:all .2s;cursor:pointer;border:none;
+}
+.back-btn:hover{transform:translateX(-3px);box-shadow:0 10px 26px rgba(127,176,254,.26);}
+
+/* PAGE WRAPPER */
+.page-wrapper{
+  max-width:700px;
+  margin:24px auto 60px;
+  padding:0 20px;
+  animation:fadeUp .5s ease both;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(22px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* RECIPIENT CARD */
+.recipient-card{
+  background:white;
+  border-radius:var(--radius);
+  padding:20px 24px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin-bottom:16px;
+}
+
+.rec-avatar-wrap{position:relative;}
+.rec-avatar{
+  width:58px;height:58px;
+  border-radius:50%;object-fit:cover;
+  border:3px solid white;
+  box-shadow:0 4px 14px rgba(0,0,0,.12);
+}
+.rec-dot{
+  position:absolute;bottom:2px;right:2px;
+  width:14px;height:14px;border-radius:50%;
+  background:#22C55E;border:2.5px solid white;
+}
+
+.rec-info{flex:1;}
+.rec-info h2{
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:1.1rem;
+  margin-bottom:3px;
+}
+.rec-info p{font-size:.8rem;color:var(--muted);font-weight:700;}
+
+.rec-badge{
+  background:linear-gradient(135deg,#FFD700,#FFA500);
+  color:white;font-family:'Nunito',sans-serif;
+  font-weight:900;font-size:.68rem;
+  padding:5px 12px;border-radius:10px;
+}
+
+/* CHAT BOX */
+.chat-box{
+  background:white;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  overflow:hidden;
+  margin-bottom:16px;
+  animation:fadeUp .5s ease .1s both;
+}
+
+.chat-header{
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,rgba(127,176,254,.07),rgba(255,111,165,.05));
+}
+
+.chat-header-icon{font-size:1.1rem;}
+.chat-header span{
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:.9rem;
+}
+
+/* MESSAGES AREA */
+.messages-area{
+  padding:20px;
+  min-height:280px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  background:#FAFBFF;
+}
+
+/* Sample messages */
+.msg-bubble{
+  max-width:75%;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.msg-bubble.from-sitter{align-self:flex-start;}
+.msg-bubble.from-me{align-self:flex-end;}
+
+.bubble-inner{
+  padding:12px 16px;
+  border-radius:18px;
+  font-size:.87rem;
+  font-weight:600;
+  line-height:1.6;
+}
+
+.from-sitter .bubble-inner{
+  background:white;
+  border:1.5px solid var(--border);
+  border-bottom-left-radius:6px;
+  color:var(--text);
+  box-shadow:0 3px 12px rgba(0,0,0,.05);
+}
+
+.from-me .bubble-inner{
+  background:linear-gradient(135deg,var(--blue),var(--pink));
+  color:white;
+  border-bottom-right-radius:6px;
+  box-shadow:0 6px 18px rgba(127,176,254,.25);
+}
+
+.bubble-time{
+  font-size:.68rem;font-weight:700;color:var(--muted);
+}
+.from-me .bubble-time{text-align:right;}
+
+.msg-avatar-row{
+  display:flex;align-items:flex-end;gap:8px;
+}
+.from-me .msg-avatar-row{flex-direction:row-reverse;}
+
+.mini-avatar{
+  width:30px;height:30px;border-radius:50%;object-fit:cover;
+  border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,.1);
+  flex-shrink:0;
+}
+
+/* INPUT AREA */
+.msg-form-area{
+  background:white;
+  border-radius:var(--radius);
+  padding:20px 24px 24px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  animation:fadeUp .5s ease .2s both;
+}
+
+.form-title{
+  font-family:'Nunito',sans-serif;font-weight:900;
+  font-size:1rem;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+  color:var(--text);
+}
+
+.form-title::after{
+  content:'';flex:1;height:2px;
+  background:linear-gradient(90deg,var(--blue-light),transparent);
+  border-radius:2px;
+}
+
+.form-group{margin-bottom:14px;}
+
+.form-label{
+  display:block;font-size:.78rem;font-weight:800;
+  color:var(--muted);margin-bottom:6px;
+}
+
+.form-input{
+  width:100%;padding:12px 14px;
+  border:1.8px solid var(--border);border-radius:14px;
+  font-family:'Quicksand',sans-serif;font-size:.88rem;
+  font-weight:700;color:var(--text);background:white;
+  outline:none;transition:.2s;
+}
+.form-input:focus{
+  border-color:var(--blue);
+  box-shadow:0 6px 16px rgba(127,176,254,.25);
+}
+
+textarea.form-input{
+  resize:vertical;min-height:130px;
+  line-height:1.65;
+}
+
+/* QUICK MSGS */
+.quick-label{
+  font-size:.75rem;font-weight:800;color:var(--muted);
+  margin-bottom:8px;display:block;
+}
+.quick-msgs{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;
+}
+.quick-chip{
+  background:#F0F5FF;border:1.5px solid var(--border);
+  color:var(--blue-dark);font-size:.75rem;font-weight:800;
+  padding:6px 12px;border-radius:12px;
+  cursor:pointer;transition:all .18s;font-family:'Quicksand',sans-serif;
+}
+.quick-chip:hover{
+  background:var(--blue-light);border-color:var(--blue);
+  transform:translateY(-1px);
+}
+
+/* SEND BTN */
+.btn-send{
+  width:100%;
+  background:linear-gradient(135deg,var(--blue),var(--pink));
+  color:white;border:none;padding:15px;
+  border-radius:16px;font-family:'Nunito',sans-serif;
+  font-weight:900;font-size:1rem;cursor:pointer;
+  transition:.22s;box-shadow:0 12px 30px rgba(127,176,254,.25);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-send:hover{
+  transform:translateY(-2px);
+  box-shadow:0 18px 40px rgba(255,111,165,.3);
+}
+.btn-send:active{transform:scale(.98);}
+
+/* SENT STATE */
+.sent-overlay{
+  display:none;
+  flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:12px;padding:40px 20px;text-align:center;
+}
+
+.sent-overlay.show{display:flex;}
+
+.sent-icon{
+  width:70px;height:70px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;
+  box-shadow:0 12px 30px rgba(127,176,254,.3);
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+
+.sent-overlay h3{
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:1.15rem;
+}
+.sent-overlay p{font-size:.85rem;color:var(--muted);font-weight:700;max-width:280px;line-height:1.6;}
+
+.btn-back-home{
+  margin-top:8px;
+  background:white;border:2px solid var(--border);
+  color:var(--blue-dark);padding:11px 24px;
+  border-radius:14px;font-family:'Nunito',sans-serif;
+  font-weight:900;font-size:.88rem;cursor:pointer;
+  transition:.2s;box-shadow:0 6px 18px rgba(127,176,254,.12);
+}
+.btn-back-home:hover{border-color:var(--blue);transform:translateY(-1px);}
+
+/* TRUST */
+.trust-strip{
+  display:flex;justify-content:center;gap:20px;flex-wrap:wrap;
+  margin-top:16px;
+}
+.trust-item{
+  display:flex;align-items:center;gap:6px;
+  font-size:.76rem;color:var(--muted);font-weight:700;
+}
+
+@media(max-width:600px){
+  .back-btn{margin:16px 0 0 16px;}
+  .page-wrapper{margin-top:16px;}
+  .msg-bubble{max-width:88%;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+
+<button class="back-btn" onclick="history.back()">← Retour</button>
+
+<div class="page-wrapper">
+
+  <!-- RECIPIENT -->
+  <div class="recipient-card">
+    <div class="rec-avatar-wrap">
+      <img class="rec-avatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="Chaimaa">
+      <span class="rec-dot"></span>
+    </div>
+    <div class="rec-info">
+      <h2>Chaimaa Belouali</h2>
+      <p>🟢 Disponible maintenant · Répond en moins de 1h</p>
+    </div>
+    <span class="rec-badge">⭐ TOP</span>
+  </div>
+
+  <!-- CHAT PREVIEW -->
+  <div class="chat-box">
+    <div class="chat-header">
+      <span class="chat-header-icon">💬</span>
+      <span>Aperçu de la conversation</span>
+    </div>
+
+    <div class="messages-area">
+      <!-- Message from sitter -->
+      <div class="msg-bubble from-sitter">
+        <div class="msg-avatar-row">
+          <img class="mini-avatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="">
+          <div>
+            <div class="bubble-inner">
+              Bonjour ! Je suis Chaimaa. Comment puis-je vous aider ? N'hésitez pas à me décrire vos besoins 🍼
+            </div>
+            <div class="bubble-time">Chaimaa · 10:24</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Placeholder new message indicator -->
+      <div style="text-align:center;margin:6px 0;">
+        <span style="background:#EEF4FF;color:var(--blue-dark);font-size:.7rem;font-weight:800;padding:5px 14px;border-radius:10px;">
+          ✉️ Envoyez votre premier message
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="msg-form-area" id="formArea">
+    <div class="form-title">✍️ Votre message</div>
+
+    <!-- Quick messages -->
+    <span class="quick-label">⚡ Messages rapides :</span>
+    <div class="quick-msgs">
+      <button class="quick-chip" onclick="insertQuick(this)">Disponible ce samedi ?</button>
+      <button class="quick-chip" onclick="insertQuick(this)">Garde pour nourrisson 🍼</button>
+      <button class="quick-chip" onclick="insertQuick(this)">Quel est votre tarif de nuit ?</button>
+      <button class="quick-chip" onclick="insertQuick(this)">Avez-vous des références ?</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">👤 Votre prénom</label>
+      <input type="text" class="form-input" id="senderName" placeholder="Ex : Yasmine">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📱 Votre numéro (facultatif)</label>
+      <input type="tel" class="form-input" id="senderPhone" placeholder="Ex : 06 12 34 56 78">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">✉️ Votre message</label>
+      <textarea class="form-input" id="msgText" placeholder="Bonjour Chaimaa, je cherche une baby-sitter pour..."></textarea>
+    </div>
+
+    <button class="btn-send" onclick="sendMessage()">
+      💌 Envoyer le message
+    </button>
+
+    <div class="trust-strip" style="margin-top:16px;">
+      <div class="trust-item"><span>🔒</span> Message privé et sécurisé</div>
+      <div class="trust-item"><span>⚡</span> Réponse sous 1h</div>
+      <div class="trust-item"><span>✅</span> Profil vérifié</div>
+    </div>
+
+    <!-- SENT SUCCESS -->
+    <div class="sent-overlay" id="sentOverlay">
+      <div class="sent-icon">✅</div>
+      <h3>Message envoyé !</h3>
+      <p>Chaimaa a bien reçu votre message. Elle vous répondra très prochainement 💬</p>
+      <button class="btn-back-home" onclick="history.back()">← Retour au profil</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function insertQuick(btn){
+  const ta = document.getElementById('msgText');
+  ta.value = btn.textContent;
+  ta.focus();
+}
+
+function sendMessage(){
+  const name = document.getElementById('senderName').value.trim();
+  const msg  = document.getElementById('msgText').value.trim();
+
+  if(!name){
+    document.getElementById('senderName').focus();
+    document.getElementById('senderName').style.borderColor = 'var(--pink)';
+    return;
+  }
+  if(!msg){
+    document.getElementById('msgText').focus();
+    document.getElementById('msgText').style.borderColor = 'var(--pink)';
+    return;
+  }
+
+  // Add user bubble to chat
+  const area = document.querySelector('.messages-area');
+  const placeholder = area.querySelector('[style*="Envoyez"]');
+  if(placeholder) placeholder.remove();
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble from-me';
+  bubble.innerHTML = `
+    <div class="msg-avatar-row">
+      <div>
+        <div class="bubble-inner">${msg}</div>
+        <div class="bubble-time">Vous · maintenant</div>
+      </div>
+      <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--pink));display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;">😊</div>
+    </div>`;
+  area.appendChild(bubble);
+  area.scrollTop = area.scrollHeight;
+
+  // Show success
+  setTimeout(()=>{
+    const formArea = document.getElementById('formArea');
+    // Hide all form elements except overlay
+    [...formArea.children].forEach(c=>{
+      if(c.id !== 'sentOverlay') c.style.display='none';
+    });
+    const overlay = document.getElementById('sentOverlay');
+    overlay.classList.add('show');
+  }, 600);
+}
+</script>
+
+</body>
+</html>
