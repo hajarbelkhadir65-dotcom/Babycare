@@ -59,8 +59,8 @@ body {
   align-items: center;
 }
 #logo{
-  width: 42px;
-  height: 42px;
+  width: 60px;
+  height: 60px;
   object-fit: cover;
   border-radius: 14px; /* شكل راقي */
   border: 2px solid #e7eef8;
